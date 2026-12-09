@@ -133,6 +133,7 @@ function baseFoot() {
   <footer>
     <div>TaxNexus x402 · 51-Jurisdiction US Nexus + 9-Region Global VAT + MoR Breakeven Engine</div>
     <div>
+      <a href="https://glama.ai/mcp/connectors/io.github.gewenbo01-debug/taxnexus-x402">Glama MCP Connector</a> ·
       <a href="${GITHUB_REPO_URL}">GitHub</a> ·
       <a href="${PAYMENT_PORTAL}">Sovereign Payment</a> ·
       <a href="https://sovereign-ai.psyverse.fun">Sovereign AI Hub</a> ·
