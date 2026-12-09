@@ -1,0 +1,28 @@
+{
+  "name": "taxnexus-x402",
+  "version": "1.0.0",
+  "description": "50-State US Economic Nexus + Global Digital VAT/GST threshold engine, Stripe Tax vs MoR breakeven oracle, deterministic PDF 1.4 tax memo, and x402/MCP server.",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "taxnexus-x402": "./bin/cli.mjs"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/verify.mjs"
+  },
+  "keywords": [
+    "x402",
+    "mcp",
+    "us-economic-nexus",
+    "saas-sales-tax",
+    "eu-vat-oss",
+    "stripe-tax-vs-paddle",
+    "merchant-of-record",
+    "base-usdc"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gewenbo01-debug/taxnexus-x402",
+  "description": "51-jurisdiction US Economic Nexus & Global Digital VAT/GST threshold oracle, Stripe Tax vs MoR breakeven engine, and deterministic %PDF-1.4 tax memo generator.",
+  "repository": {
+    "url": "https://github.com/gewenbo01-debug/taxnexus-x402",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "icons": [
+    {
+      "src": "https://taxnexus.psyverse.fun/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://taxnexus.psyverse.fun/mcp"
+    }
+  ]
+}
