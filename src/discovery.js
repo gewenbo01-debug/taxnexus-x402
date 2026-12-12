@@ -30,10 +30,11 @@ export function buildX402Discovery(baseUrl = CANONICAL_URL) {
     network: "eip155:8453",
     resources: [
       `${baseUrl}/api/nexus-audit`,
-      `${baseUrl}/api/nexus`,
-      `${baseUrl}/api/breakeven`,
-      `${baseUrl}/api/memo.pdf`,
     ],
+    endpoints: [
+      { path: "/api/nexus-audit", method: "GET", priceUsd: "0.01", amountAtomic: PRICING.auditAtomic },
+    ],
+    freeEndpoints: ["/api/health", "/api/nexus", "/api/breakeven", "/api/memo.pdf", "/api/kit-manifest", "/mcp"],
     accepts: paidChallenge.accepts,
     extensions: paidChallenge.extensions,
     mcp: `${baseUrl}/mcp`,
@@ -68,62 +69,118 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
       version: SERVICE_VERSION,
       description:
         "50-State US Economic Nexus + DC radar, 9-region Global Digital VAT/GST threshold audit, Stripe Tax vs Paddle/LemonSqueezy/Polar MoR breakeven calculator, and deterministic %PDF-1.4 tax exposure memo.",
+      "x-guidance":
+        "Use FREE GET /api/nexus, /api/breakeven, or /api/memo.pdf first. Use PAID GET/POST /api/nexus-audit ($0.01 Base USDC) via x402 for full 51-jurisdiction + global VAT audit and PDF dossier.",
+      contact: {
+        name: "Psyverse (gewenbo.eth)",
+        url: "https://psyverse.fun/payment",
+        email: "libertarianweb3@gmail.com",
+      },
     },
     servers: [{ url: baseUrl }],
     paths: {
       "/api/health": {
-        get: { summary: "Health check", responses: { 200: { description: "Service healthy" } } },
+        get: {
+          operationId: "healthCheck",
+          summary: "Health check",
+          security: [],
+          responses: { 200: { description: "Service healthy", content: { "application/json": { schema: { type: "object" } } } } },
+        },
       },
       "/api/nexus": {
         get: {
+          operationId: "checkUsNexusFree",
           summary: "Free 51-jurisdiction US Economic Nexus & SaaS taxability check",
+          security: [],
           parameters: [
-            { name: "annualUsRevenueUsd", in: "query", schema: { type: "number" } },
-            { name: "avgTicketUsd", in: "query", schema: { type: "number" } },
-            { name: "productType", in: "query", schema: { type: "string", enum: ["saas", "digital_download", "api_usage"] } },
-            { name: "customerMix", in: "query", schema: { type: "string", enum: ["mixed", "b2c_only", "b2b_only"] } },
+            { name: "annualUsRevenueUsd", in: "query", schema: { type: "number", default: 480000 } },
+            { name: "avgTicketUsd", in: "query", schema: { type: "number", default: 29 } },
+            { name: "productType", in: "query", schema: { type: "string", enum: ["saas", "digital_download", "api_usage"], default: "saas" } },
+            { name: "customerMix", in: "query", schema: { type: "string", enum: ["mixed", "b2c_only", "b2b_only"], default: "mixed" } },
           ],
-          responses: { 200: { description: "US nexus threshold exposure breakdown" } },
+          responses: { 200: { description: "US nexus threshold exposure breakdown", content: { "application/json": { schema: { type: "object" } } } } },
         },
       },
       "/api/breakeven": {
         get: {
+          operationId: "calculateMorBreakevenFree",
           summary: "Free Stripe Tax vs Paddle/LemonSqueezy/Polar MoR vs Base USDC breakeven calculator",
+          security: [],
           parameters: [
-            { name: "mrrUsd", in: "query", schema: { type: "number" } },
-            { name: "avgTicketUsd", in: "query", schema: { type: "number" } },
-            { name: "intlShare", in: "query", schema: { type: "number" } },
-            { name: "activeTaxRegistrations", in: "query", schema: { type: "integer" } },
+            { name: "mrrUsd", in: "query", schema: { type: "number", default: 15000 } },
+            { name: "avgTicketUsd", in: "query", schema: { type: "number", default: 29 } },
+            { name: "intlShare", in: "query", schema: { type: "number", default: 0.4 } },
+            { name: "activeTaxRegistrations", in: "query", schema: { type: "integer", default: 4 } },
           ],
-          responses: { 200: { description: "Stack comparison and breakeven MRR" } },
+          responses: { 200: { description: "Stack comparison and breakeven MRR", content: { "application/json": { schema: { type: "object" } } } } },
         },
       },
       "/api/memo.pdf": {
         get: {
+          operationId: "generateTaxMemoPdfFree",
           summary: "Free deterministic pure-Node %PDF-1.4 Tax Nexus & MoR Memo",
+          security: [],
+          parameters: [
+            { name: "companyName", in: "query", schema: { type: "string", default: "Acme SaaS Inc" } },
+            { name: "mrrUsd", in: "query", schema: { type: "number", default: 25000 } },
+          ],
           responses: { 200: { description: "A4 PDF 1.4 binary" } },
         },
       },
       "/api/nexus-audit": {
         get: {
+          operationId: "nexusAuditGet",
           summary: "Paid x402 Full Global Tax Audit + Base64 %PDF-1.4 Memo ($0.01 Base USDC)",
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.01", currency: "USD" },
+          },
+          parameters: [
+            { name: "mrrUsd", in: "query", schema: { type: "number", default: 25000 } },
+            { name: "avgTicketUsd", in: "query", schema: { type: "number", default: 29 } },
+            { name: "sellerCountry", in: "query", schema: { type: "string", default: "US" } },
+          ],
           responses: {
-            200: { description: "Full US + Global VAT + MoR breakeven + PDF dossier" },
+            200: { description: "Full US + Global VAT + MoR breakeven + PDF dossier", content: { "application/json": { schema: { type: "object" } } } },
             402: { description: "x402 Payment Required ($0.01 Base USDC)" },
           },
         },
         post: {
+          operationId: "nexusAuditPost",
           summary: "Paid x402 Full Global Tax Audit via JSON body ($0.01 Base USDC)",
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.01", currency: "USD" },
+          },
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    mrrUsd: { type: "number", default: 25000 },
+                    avgTicketUsd: { type: "number", default: 29 },
+                    sellerCountry: { type: "string", default: "US" },
+                    productType: { type: "string", default: "saas" },
+                    customerMix: { type: "string", default: "mixed" },
+                  },
+                },
+              },
+            },
+          },
           responses: {
-            200: { description: "Full US + Global VAT + MoR breakeven + PDF dossier" },
+            200: { description: "Full US + Global VAT + MoR breakeven + PDF dossier", content: { "application/json": { schema: { type: "object" } } } },
             402: { description: "x402 Payment Required ($0.01 Base USDC)" },
           },
         },
       },
       "/mcp": {
         post: {
+          operationId: "mcpRpc",
           summary: "Streamable HTTP MCP server endpoint",
-          responses: { 200: { description: "JSON-RPC 2.0 MCP response" } },
+          security: [],
+          responses: { 200: { description: "JSON-RPC 2.0 MCP response", content: { "application/json": { schema: { type: "object" } } } } },
         },
       },
     },
