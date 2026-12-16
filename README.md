@@ -2,6 +2,8 @@
 
 [![TaxNexus Audited](https://taxnexus.psyverse.fun/badge.svg?mrrUsd=25000)](https://taxnexus.psyverse.fun)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gewenbo01-debug-taxnexus-x402-c3c6fbe4/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gewenbo01-debug-taxnexus-x402-c3c6fbe4)
+
 51-jurisdiction US Economic Nexus + 9-region Global Digital VAT/GST threshold oracle, Stripe Tax vs. Merchant of Record (Paddle / LemonSqueezy / Polar) vs. Base USDC breakeven calculator, deterministic `%PDF-1.4` tax memo generator, and x402 / Remote MCP service.
 
 ## Live Links
